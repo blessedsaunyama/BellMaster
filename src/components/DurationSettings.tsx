@@ -27,9 +27,11 @@ const durationSchema = z.object({
 
 type DurationSettingsProps = {
   initialDurations: Durations | null;
+  disabled: boolean;
+  onInteraction: () => void;
 };
 
-const DurationSettings: React.FC<DurationSettingsProps> = ({ initialDurations }) => {
+const DurationSettings: React.FC<DurationSettingsProps> = ({ initialDurations, disabled, onInteraction }) => {
   const { toast } = useToast();
   const form = useForm<z.infer<typeof durationSchema>>({
     resolver: zodResolver(durationSchema),
@@ -44,6 +46,10 @@ const DurationSettings: React.FC<DurationSettingsProps> = ({ initialDurations })
 
 
   const onSubmit = async (data: z.infer<typeof durationSchema>) => {
+    if (disabled) {
+        onInteraction();
+        return;
+    }
     try {
       await update(ref(db, 'settings'), { durations: data });
       toast({ title: "Success", description: "Durations updated successfully." });
@@ -54,7 +60,7 @@ const DurationSettings: React.FC<DurationSettingsProps> = ({ initialDurations })
   };
 
   return (
-    <Card>
+    <Card className={disabled ? 'opacity-50' : ''} onClick={disabled ? onInteraction : undefined}>
       <CardHeader>
         <CardTitle>Duration Settings</CardTitle>
         <CardDescription>Global bell durations in seconds.</CardDescription>
@@ -63,46 +69,48 @@ const DurationSettings: React.FC<DurationSettingsProps> = ({ initialDurations })
         {initialDurations ? (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="lesson"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Lesson Bell Duration</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="e.g., 5" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="recess"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Recess Bell Duration</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="e.g., 2" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="home"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Home Bell Duration</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="e.g., 10" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <fieldset disabled={disabled} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="lesson"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Lesson Bell Duration</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 5" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="recess"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Recess Bell Duration</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 2" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="home"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Home Bell Duration</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 10" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </fieldset>
+              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting || disabled}>
                 {form.formState.isSubmitting ? 'Saving...' : 'Save Durations'}
               </Button>
             </form>

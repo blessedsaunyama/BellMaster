@@ -13,6 +13,7 @@ type PeriodListProps = {
   onDelete: (id: string) => void;
   onToggleActive: (period: Period) => void;
   loading: boolean;
+  disabled: boolean;
 };
 
 const PeriodIcon = ({ type }: { type: Period['type'] }) => {
@@ -28,7 +29,7 @@ const PeriodIcon = ({ type }: { type: Period['type'] }) => {
   }
 };
 
-const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, onToggleActive, loading }) => {
+const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, onToggleActive, loading, disabled }) => {
   if (loading) {
     return (
       <div className="space-y-2">
@@ -73,14 +74,15 @@ const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, onTo
                   checked={period.active}
                   onCheckedChange={() => onToggleActive(period)}
                   aria-label={`Toggle period at ${period.time}`}
+                  disabled={disabled}
                 />
               </TableCell>
               <TableCell className="text-right space-x-2">
-                <Button variant="ghost" size="icon" onClick={() => onEdit(period)}>
+                <Button variant="ghost" size="icon" onClick={() => onEdit(period)} disabled={disabled}>
                   <Pencil className="w-4 h-4" />
                   <span className="sr-only">Edit</span>
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => onDelete(period.id)} className="text-destructive hover:text-destructive">
+                <Button variant="ghost" size="icon" onClick={() => onDelete(period.id)} className="text-destructive hover:text-destructive" disabled={disabled}>
                   <Trash2 className="w-4 h-4" />
                   <span className="sr-only">Delete</span>
                 </Button>

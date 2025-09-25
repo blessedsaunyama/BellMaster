@@ -13,6 +13,16 @@ import DurationSettings from '@/components/DurationSettings';
 import PeriodList from '@/components/PeriodList';
 import PeriodForm from '@/components/PeriodForm';
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 
 // Types
 export type PeriodType = 'lesson' | 'recess' | 'home';
@@ -48,6 +58,8 @@ const BellwiseDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingPeriod, setEditingPeriod] = useState<Period | null>(null);
+  const [showSystemOffAlert, setShowSystemOffAlert] = useState(false);
+
 
   const { toast } = useToast();
 
@@ -92,6 +104,10 @@ const BellwiseDashboard: React.FC = () => {
   }, [periods]);
 
   const handleSavePeriod = async (periodData: Omit<Period, 'id'|'active'>) => {
+    if (!controlData?.enabled) {
+      setShowSystemOffAlert(true);
+      return;
+    }
     try {
       const dataToSave = { ...periodData, active: editingPeriod ? editingPeriod.active : true };
       if (editingPeriod) {
@@ -111,6 +127,10 @@ const BellwiseDashboard: React.FC = () => {
   };
   
   const handleDeletePeriod = async (periodId: string) => {
+     if (!controlData?.enabled) {
+      setShowSystemOffAlert(true);
+      return;
+    }
     try {
       await remove(ref(db, `periods/${periodId}`));
       toast({ title: "Success", description: "Period deleted." });
@@ -121,6 +141,10 @@ const BellwiseDashboard: React.FC = () => {
   };
 
   const handleToggleActive = async (period: Period) => {
+    if (!controlData?.enabled) {
+      setShowSystemOffAlert(true);
+      return;
+    }
     try {
       await update(ref(db, `periods/${period.id}`), { active: !period.active });
       toast({ title: "Success", description: `Period at ${period.time} is now ${!period.active ? 'active' : 'inactive'}.` });
@@ -131,14 +155,24 @@ const BellwiseDashboard: React.FC = () => {
   };
 
   const handleEditPeriod = (period: Period) => {
+    if (!controlData?.enabled) {
+      setShowSystemOffAlert(true);
+      return;
+    }
     setEditingPeriod(period);
     setIsFormOpen(true);
   };
   
   const handleAddNewPeriod = () => {
+    if (!controlData?.enabled) {
+      setShowSystemOffAlert(true);
+      return;
+    }
     setEditingPeriod(null);
     setIsFormOpen(true);
   };
+  
+  const isSystemEnabled = controlData?.enabled ?? false;
 
   return (
     <div className="space-y-8">
@@ -146,13 +180,13 @@ const BellwiseDashboard: React.FC = () => {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card>
+          <Card className={!isSystemEnabled ? 'opacity-50 pointer-events-none' : ''}>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Bell Schedule</CardTitle>
                 <CardDescription>Manage your daily bell periods.</CardDescription>
               </div>
-              <Button onClick={handleAddNewPeriod}>
+              <Button onClick={handleAddNewPeriod} disabled={!isSystemEnabled}>
                 <PlusCircle className="mr-2" /> Add Period
               </Button>
             </CardHeader>
@@ -163,6 +197,7 @@ const BellwiseDashboard: React.FC = () => {
                 onDelete={handleDeletePeriod}
                 onToggleActive={handleToggleActive}
                 loading={loading}
+                disabled={!isSystemEnabled}
               />
             </CardContent>
           </Card>
@@ -170,7 +205,7 @@ const BellwiseDashboard: React.FC = () => {
 
         <div className="space-y-6">
           <ControlPanel controlData={controlData} />
-          <DurationSettings initialDurations={durations} />
+          <DurationSettings initialDurations={durations} disabled={!isSystemEnabled} onInteraction={() => !isSystemEnabled && setShowSystemOffAlert(true)}/>
         </div>
       </div>
 
@@ -180,6 +215,22 @@ const BellwiseDashboard: React.FC = () => {
         onSave={handleSavePeriod}
         period={editingPeriod}
       />
+      
+       <AlertDialog open={showSystemOffAlert} onOpenChange={setShowSystemOffAlert}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>System is Turned Off</AlertDialogTitle>
+              <AlertDialogDescription>
+                The master switch is off, so all schedule operations are disabled. Please enable the system in the 'System Control' panel to make changes.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogAction onClick={() => setShowSystemOffAlert(false)}>
+                OK
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
     </div>
   );
 };
