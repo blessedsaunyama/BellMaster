@@ -208,6 +208,10 @@ const BellwiseDashboard: React.FC = () => {
   };
 
   const handleBatchDelete = async () => {
+    if (!controlData?.enabled) {
+      setShowSystemOffAlert(true);
+      return;
+    }
     const updates: { [key: string]: null } = {};
     selectedPeriods.forEach(id => {
       updates[`/periods/${id}`] = null;
@@ -233,7 +237,7 @@ const BellwiseDashboard: React.FC = () => {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card className={!isSystemEnabled ? 'opacity-50 pointer-events-none' : ''}>
+          <Card className={!isSystemEnabled ? 'opacity-50' : ''}>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Bell Schedule</CardTitle>
@@ -241,12 +245,12 @@ const BellwiseDashboard: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 {selectedPeriods.size > 0 && (
-                  <Button variant="destructive" onClick={() => setShowBatchDeleteAlert(true)}>
+                  <Button variant="destructive" onClick={() => !isSystemEnabled ? setShowSystemOffAlert(true) : setShowBatchDeleteAlert(true)}>
                     <Trash2 className="mr-2" />
                     Delete ({selectedPeriods.size})
                   </Button>
                 )}
-                <Button onClick={handleAddNewPeriod} disabled={!isSystemEnabled}>
+                <Button onClick={handleAddNewPeriod}>
                   <PlusCircle className="mr-2" /> Add Period
                 </Button>
               </div>

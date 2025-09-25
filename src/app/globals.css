@@ -57,7 +57,7 @@ body {
     --muted-foreground: 232 41% 69%; /* text-700: #8f99d6 */
     --accent: 233 88% 66%; /* accent-500: #2e41d1 */
     --accent-foreground: 233 40% 95%; /* text-950: #eceef8 */
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
     --border: 230 50% 18%; /* background-800: #141f52 */
     --input: 230 50% 18%; /* background-800: #141f52 */
