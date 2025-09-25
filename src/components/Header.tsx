@@ -33,21 +33,26 @@ const CurrentTime: React.FC = () => {
 const Header: React.FC<HeaderProps> = ({ lastSeen }) => {
   return (
     <header className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg">
             <Bell className="w-8 h-8 text-primary" />
             </div>
-            <h1 className="text-3xl font-bold text-primary font-headline pt-1">
+            <h1 className="text-3xl font-bold text-primary font-headline">
             BellMaster
             </h1>
         </div>
-        <div className="flex items-start gap-4">
+        
+        <div className="hidden md:flex flex-grow justify-center">
+          <CurrentTime />
+        </div>
+
+        <div className="flex items-center gap-4">
             <SystemStatus lastSeen={lastSeen} />
             <ThemeToggle />
         </div>
       </div>
-      <div className="flex justify-center">
+      <div className="flex justify-center md:hidden">
         <CurrentTime />
       </div>
     </header>
