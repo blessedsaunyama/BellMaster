@@ -42,7 +42,7 @@ const Header: React.FC<HeaderProps> = ({ lastSeen }) => {
         <div className="flex justify-center">
             <CurrentTime />
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex justify-end items-center gap-4">
             <SystemStatus lastSeen={lastSeen} />
             <ThemeToggle />
         </div>
