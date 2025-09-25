@@ -3,25 +3,37 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, XCircle, Loader } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { formatDistanceToNow, fromUnixTime } from 'date-fns';
 
 type SystemStatusProps = {
   lastSeen: number | undefined;
 };
 
-const OFFLINE_THRESHOLD = 60000; // 1 minute in milliseconds
+const OFFLINE_THRESHOLD_MS = 60 * 1000; // 1 minute in milliseconds
 
 const SystemStatus: React.FC<SystemStatusProps> = ({ lastSeen }) => {
-  const [isOnline, setIsOnline] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<'loading' | 'online' | 'offline'>('loading');
+  const [lastSeenText, setLastSeenText] = useState('');
 
   useEffect(() => {
     if (lastSeen === undefined) {
-      setIsOnline(null); // Loading state
+      setStatus('loading');
       return;
     }
 
     const checkStatus = () => {
-      const timeSinceHeartbeat = Date.now() - lastSeen;
-      setIsOnline(timeSinceHeartbeat < OFFLINE_THRESHOLD);
+      const now = Date.now();
+      const lastSeenDate = fromUnixTime(lastSeen / 1000); // Assuming lastSeen is in seconds or milliseconds
+      
+      // ESP32 seems to send milliseconds timestamp, no need to multiply by 1000
+      const timeSinceHeartbeat = now - lastSeen;
+
+      if (timeSinceHeartbeat < OFFLINE_THRESHOLD_MS) {
+        setStatus('online');
+      } else {
+        setStatus('offline');
+      }
+      setLastSeenText(formatDistanceToNow(lastSeen, { addSuffix: true }));
     };
 
     checkStatus();
@@ -30,7 +42,7 @@ const SystemStatus: React.FC<SystemStatusProps> = ({ lastSeen }) => {
     return () => clearInterval(interval);
   }, [lastSeen]);
 
-  if (isOnline === null) {
+  if (status === 'loading') {
     return (
       <Badge variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3">
         <Loader className="w-4 h-4 animate-spin" />
@@ -39,13 +51,25 @@ const SystemStatus: React.FC<SystemStatusProps> = ({ lastSeen }) => {
     );
   }
 
+  if (status === 'online') {
+    return (
+      <Badge
+        variant={'default'}
+        className="flex items-center gap-2 text-sm py-1.5 px-3 transition-colors"
+      >
+        <CheckCircle2 className="w-4 h-4" />
+        System Online
+      </Badge>
+    );
+  }
+
   return (
-    <Badge
-      variant={isOnline ? 'default' : 'destructive'}
+     <Badge
+      variant={'destructive'}
       className="flex items-center gap-2 text-sm py-1.5 px-3 transition-colors"
     >
-      {isOnline ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-      {isOnline ? 'System Online' : 'System Offline'}
+      <XCircle className="w-4 h-4" />
+      <span>System Offline. Last seen {lastSeenText}</span>
     </Badge>
   );
 };

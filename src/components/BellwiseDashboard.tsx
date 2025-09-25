@@ -30,13 +30,14 @@ export type Durations = {
   home: number;
 };
 
-type ControlData = {
+export type ControlData = {
   enabled: boolean;
   heartbeat: {
     lastSeen: number;
   };
   manualOverride: {
     trigger: boolean;
+    lastIssued?: string;
   };
 };
 
@@ -110,14 +111,12 @@ const BellwiseDashboard: React.FC = () => {
   };
   
   const handleDeletePeriod = async (periodId: string) => {
-    if (window.confirm("Are you sure you want to delete this period?")) {
-      try {
-        await remove(ref(db, `periods/${periodId}`));
-        toast({ title: "Success", description: "Period deleted." });
-      } catch (error) {
-        console.error("Error deleting period:", error);
-        toast({ variant: "destructive", title: "Error", description: "Failed to delete period." });
-      }
+    try {
+      await remove(ref(db, `periods/${periodId}`));
+      toast({ title: "Success", description: "Period deleted." });
+    } catch (error) {
+      console.error("Error deleting period:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to delete period." });
     }
   };
 

@@ -1,19 +1,32 @@
 "use client";
 
-import React from 'react';
-import { ref, set, update } from 'firebase/database';
+import React, { useState } from 'react';
+import { ref, update } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, Power } from 'lucide-react';
+import { AlertTriangle, Power, History } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from './ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { format } from 'date-fns';
+
 
 type ControlData = {
   enabled: boolean;
-  manualOverride: { trigger: boolean };
+  manualOverride: { trigger: boolean, lastIssued?: string };
 } | null;
 
 type ControlPanelProps = {
@@ -22,6 +35,7 @@ type ControlPanelProps = {
 
 const ControlPanel: React.FC<ControlPanelProps> = ({ controlData }) => {
   const { toast } = useToast();
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
 
   const handleMasterSwitchToggle = async (enabled: boolean) => {
     try {
@@ -34,14 +48,16 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ controlData }) => {
   };
 
   const handleManualBellTrigger = async () => {
-    if (window.confirm("Are you sure you want to trigger the manual/emergency bell?")) {
-      try {
-        await set(ref(db, 'control/manualOverride/trigger'), true);
-        toast({ title: "Emergency Bell Triggered", description: "The manual bell has been activated.", variant: "destructive" });
-      } catch (error) {
-        console.error("Error triggering manual bell:", error);
-        toast({ variant: "destructive", title: "Error", description: "Failed to trigger emergency bell." });
-      }
+    try {
+      await update(ref(db, 'control/manualOverride'), {
+        trigger: true,
+        lastIssued: new Date().toISOString()
+      });
+      toast({ title: "Emergency Bell Triggered", description: "The manual bell has been activated.", variant: "destructive" });
+      setIsAlertOpen(false);
+    } catch (error) {
+      console.error("Error triggering manual bell:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to trigger emergency bell." });
     }
   };
 
@@ -60,7 +76,6 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ controlData }) => {
                 <div>
                   <Label htmlFor="master-switch" className="font-bold">Master Switch</Label>
                   <p className="text-sm text-muted-foreground">Suspend/resume all bells.</p>
-                  <p className="text-xs font-code text-muted-foreground mt-1">/control/enabled</p>
                 </div>
               </div>
               <Switch
@@ -76,16 +91,35 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ controlData }) => {
                     <AlertTriangle className="w-5 h-5 text-destructive" />
                     <div>
                         <p className="font-bold">Manual/Emergency Bell</p>
-                        <p className="text-xs font-code text-muted-foreground mt-1">/control/manualOverride/trigger</p>
                     </div>
                 </div>
-                <Button
-                    variant="destructive"
-                    className="w-full"
-                    onClick={handleManualBellTrigger}
-                >
-                    Trigger Emergency Bell
-                </Button>
+                 <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" className="w-full">
+                      Trigger Emergency Bell
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action will trigger the manual/emergency bell immediately. This should only be used for emergencies or special announcements.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleManualBellTrigger}>
+                        Yes, Trigger Bell
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+                {controlData.manualOverride?.lastIssued && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2">
+                    <History className="w-4 h-4" />
+                    <span>Last triggered: {format(new Date(controlData.manualOverride.lastIssued), "PPpp")}</span>
+                  </div>
+                )}
             </div>
           </>
         ) : (

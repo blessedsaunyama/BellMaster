@@ -58,7 +58,6 @@ const DurationSettings: React.FC<DurationSettingsProps> = ({ initialDurations })
       <CardHeader>
         <CardTitle>Duration Settings</CardTitle>
         <CardDescription>Global bell durations in seconds.</CardDescription>
-        <p className="text-xs font-code text-muted-foreground pt-1">/settings/durations</p>
       </CardHeader>
       <CardContent>
         {initialDurations ? (
