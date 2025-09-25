@@ -11,10 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-import { Period, PeriodType } from './BellwiseDashboard';
+import { Period } from './BellwiseDashboard';
 
 const periodSchema = z.object({
-  name: z.string().min(1, 'Period name is required'),
   time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:MM)'),
   type: z.enum(['lesson', 'recess', 'home'], { required_error: 'Period type is required' }),
 });
@@ -22,7 +21,7 @@ const periodSchema = z.object({
 type PeriodFormProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onSave: (data: Omit<Period, 'id'>) => void;
+  onSave: (data: Omit<Period, 'id' | 'active'>) => void;
   period: Period | null;
 };
 
@@ -30,7 +29,6 @@ const PeriodForm: React.FC<PeriodFormProps> = ({ isOpen, onOpenChange, onSave, p
   const form = useForm<z.infer<typeof periodSchema>>({
     resolver: zodResolver(periodSchema),
     defaultValues: {
-      name: '',
       time: '',
       type: undefined,
     },
@@ -41,7 +39,6 @@ const PeriodForm: React.FC<PeriodFormProps> = ({ isOpen, onOpenChange, onSave, p
       form.reset(period);
     } else {
       form.reset({
-        name: '',
         time: '',
         type: undefined,
       });
@@ -70,19 +67,6 @@ const PeriodForm: React.FC<PeriodFormProps> = ({ isOpen, onOpenChange, onSave, p
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Period Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Morning Assembly" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
             <FormField
               control={form.control}
               name="time"

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { ref, onValue, set, push, child, remove } from 'firebase/database';
+import { ref, onValue, set, push, child, remove, update } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { PlusCircle } from 'lucide-react';
 
@@ -19,9 +19,9 @@ export type PeriodType = 'lesson' | 'recess' | 'home';
 
 export type Period = {
   id: string;
-  name: string;
   time: string;
   type: PeriodType;
+  active: boolean;
 };
 
 export type Durations = {
@@ -90,14 +90,15 @@ const BellwiseDashboard: React.FC = () => {
     return [...periods].sort((a, b) => a.time.localeCompare(b.time));
   }, [periods]);
 
-  const handleSavePeriod = async (periodData: Omit<Period, 'id'>) => {
+  const handleSavePeriod = async (periodData: Omit<Period, 'id'|'active'>) => {
     try {
+      const dataToSave = { ...periodData, active: editingPeriod ? editingPeriod.active : true };
       if (editingPeriod) {
-        await set(ref(db, `periods/${editingPeriod.id}`), periodData);
+        await set(ref(db, `periods/${editingPeriod.id}`), dataToSave);
         toast({ title: "Success", description: "Period updated successfully." });
       } else {
         const newPeriodRef = push(child(ref(db), 'periods'));
-        await set(newPeriodRef, periodData);
+        await set(newPeriodRef, dataToSave);
         toast({ title: "Success", description: "Period added successfully." });
       }
       setIsFormOpen(false);
@@ -117,6 +118,16 @@ const BellwiseDashboard: React.FC = () => {
         console.error("Error deleting period:", error);
         toast({ variant: "destructive", title: "Error", description: "Failed to delete period." });
       }
+    }
+  };
+
+  const handleToggleActive = async (period: Period) => {
+    try {
+      await update(ref(db, `periods/${period.id}`), { active: !period.active });
+      toast({ title: "Success", description: `Period at ${period.time} is now ${!period.active ? 'active' : 'inactive'}.` });
+    } catch (error) {
+      console.error("Error toggling period active state:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to update period." });
     }
   };
 
@@ -151,6 +162,7 @@ const BellwiseDashboard: React.FC = () => {
                 periods={sortedPeriods}
                 onEdit={handleEditPeriod}
                 onDelete={handleDeletePeriod}
+                onToggleActive={handleToggleActive}
                 loading={loading}
               />
             </CardContent>

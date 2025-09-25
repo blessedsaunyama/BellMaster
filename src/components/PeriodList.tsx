@@ -5,11 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Pencil, Trash2, School, Coffee, Home, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Skeleton } from './ui/skeleton';
+import { Switch } from './ui/switch';
 
 type PeriodListProps = {
   periods: Period[];
   onEdit: (period: Period) => void;
   onDelete: (id: string) => void;
+  onToggleActive: (period: Period) => void;
   loading: boolean;
 };
 
@@ -26,7 +28,7 @@ const PeriodIcon = ({ type }: { type: Period['type'] }) => {
   }
 };
 
-const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, loading }) => {
+const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, onToggleActive, loading }) => {
   if (loading) {
     return (
       <div className="space-y-2">
@@ -50,22 +52,28 @@ const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, load
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
             <TableHead>Time</TableHead>
             <TableHead>Type</TableHead>
+            <TableHead>Active</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {periods.map((period) => (
             <TableRow key={period.id}>
-              <TableCell className="font-medium">{period.name}</TableCell>
-              <TableCell>{period.time}</TableCell>
+              <TableCell className="font-medium">{period.time}</TableCell>
               <TableCell>
                 <Badge variant="outline" className="flex items-center gap-2 w-fit">
                     <PeriodIcon type={period.type} />
                     <span className="capitalize">{period.type}</span>
                 </Badge>
+              </TableCell>
+              <TableCell>
+                <Switch
+                  checked={period.active}
+                  onCheckedChange={() => onToggleActive(period)}
+                  aria-label={`Toggle period at ${period.time}`}
+                />
               </TableCell>
               <TableCell className="text-right space-x-2">
                 <Button variant="ghost" size="icon" onClick={() => onEdit(period)}>
