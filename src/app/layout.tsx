@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'BellWise',
+  title: 'BellMaster',
   description: 'A smart bell schedule management system.',
 };
 
