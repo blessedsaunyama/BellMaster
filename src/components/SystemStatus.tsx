@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, XCircle, Loader } from 'lucide-react';
+import { CheckCircle2, XCircle, Loader, History } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { formatDistanceToNow, fromUnixTime } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 
 type SystemStatusProps = {
   lastSeen: number | undefined;
@@ -23,9 +23,6 @@ const SystemStatus: React.FC<SystemStatusProps> = ({ lastSeen }) => {
 
     const checkStatus = () => {
       const now = Date.now();
-      const lastSeenDate = fromUnixTime(lastSeen / 1000); // Assuming lastSeen is in seconds or milliseconds
-      
-      // ESP32 seems to send milliseconds timestamp, no need to multiply by 1000
       const timeSinceHeartbeat = now - lastSeen;
 
       if (timeSinceHeartbeat < OFFLINE_THRESHOLD_MS) {
@@ -64,13 +61,19 @@ const SystemStatus: React.FC<SystemStatusProps> = ({ lastSeen }) => {
   }
 
   return (
-     <Badge
-      variant={'destructive'}
-      className="flex items-center gap-2 text-sm py-1.5 px-3 transition-colors"
-    >
-      <XCircle className="w-4 h-4" />
-      <span>System Offline. Last seen {lastSeenText}</span>
-    </Badge>
+    <div className="flex flex-col items-end gap-2">
+      <Badge
+        variant={'destructive'}
+        className="flex items-center gap-2 text-sm py-1.5 px-3 transition-colors"
+      >
+        <XCircle className="w-4 h-4" />
+        <span>System Offline</span>
+      </Badge>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <History className="w-4 h-4" />
+        <span>Last seen {lastSeenText}</span>
+      </div>
+    </div>
   );
 };
 

@@ -17,7 +17,9 @@ const Header: React.FC<HeaderProps> = ({ lastSeen }) => {
           BellWise
         </h1>
       </div>
-      <SystemStatus lastSeen={lastSeen} />
+      <div className="flex flex-col items-end">
+        <SystemStatus lastSeen={lastSeen} />
+      </div>
     </header>
   );
 };
