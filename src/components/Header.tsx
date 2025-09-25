@@ -7,17 +7,18 @@ type HeaderProps = {
 };
 
 const CurrentTime: React.FC = () => {
-    const [time, setTime] = useState(new Date());
+    const [time, setTime] = useState<Date | null>(null);
 
     useEffect(() => {
+        setTime(new Date());
         const timerId = setInterval(() => setTime(new Date()), 1000);
         return () => clearInterval(timerId);
     }, []);
 
     return (
         <div className="text-center">
-            <p className="text-5xl md:text-7xl font-bold font-code tracking-wider text-foreground">
-                {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
+            <p className="text-5xl md:text-7xl font-bold font-code tracking-wider text-foreground h-[84px] flex items-center justify-center">
+                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '00:00:00'}
             </p>
         </div>
     );
