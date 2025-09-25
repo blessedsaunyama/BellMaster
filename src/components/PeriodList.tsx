@@ -6,6 +6,7 @@ import { Pencil, Trash2, School, Coffee, Home, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Skeleton } from './ui/skeleton';
 import { Switch } from './ui/switch';
+import { Checkbox } from './ui/checkbox';
 
 type PeriodListProps = {
   periods: Period[];
@@ -14,6 +15,9 @@ type PeriodListProps = {
   onToggleActive: (period: Period) => void;
   loading: boolean;
   disabled: boolean;
+  selectedPeriods: Set<string>;
+  onToggleSelection: (periodId: string) => void;
+  onToggleAll: (isChecked: boolean) => void;
 };
 
 const PeriodIcon = ({ type }: { type: Period['type'] }) => {
@@ -29,7 +33,17 @@ const PeriodIcon = ({ type }: { type: Period['type'] }) => {
   }
 };
 
-const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, onToggleActive, loading, disabled }) => {
+const PeriodList: React.FC<PeriodListProps> = ({ 
+  periods, 
+  onEdit, 
+  onDelete, 
+  onToggleActive, 
+  loading, 
+  disabled,
+  selectedPeriods,
+  onToggleSelection,
+  onToggleAll
+ }) => {
   if (loading) {
     return (
       <div className="space-y-2">
@@ -48,11 +62,22 @@ const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, onTo
     );
   }
 
+  const allSelected = periods.length > 0 && selectedPeriods.size === periods.length;
+  const isIndeterminate = selectedPeriods.size > 0 && selectedPeriods.size < periods.length;
+
   return (
     <div className="border rounded-lg">
       <Table>
         <TableHeader>
           <TableRow>
+             <TableHead className="w-[50px]">
+              <Checkbox
+                checked={allSelected}
+                onCheckedChange={(isChecked) => onToggleAll(isChecked as boolean)}
+                aria-label="Select all periods"
+                disabled={disabled}
+              />
+            </TableHead>
             <TableHead>Time</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>Active</TableHead>
@@ -61,7 +86,15 @@ const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, onTo
         </TableHeader>
         <TableBody>
           {periods.map((period) => (
-            <TableRow key={period.id}>
+            <TableRow key={period.id} data-state={selectedPeriods.has(period.id) && "selected"}>
+              <TableCell>
+                <Checkbox
+                  checked={selectedPeriods.has(period.id)}
+                  onCheckedChange={() => onToggleSelection(period.id)}
+                  aria-label={`Select period at ${period.time}`}
+                  disabled={disabled}
+                />
+              </TableCell>
               <TableCell className="font-medium">{period.time}</TableCell>
               <TableCell>
                 <Badge variant="outline" className="flex items-center gap-2 w-fit">
