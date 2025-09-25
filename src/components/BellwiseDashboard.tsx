@@ -51,7 +51,7 @@ const BellwiseDashboard: React.FC = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    const scheduleRef = ref(db, 'schedule/periods');
+    const scheduleRef = ref(db, 'periods');
     const settingsRef = ref(db, 'settings/durations');
     const controlRef = ref(db, 'control');
 
@@ -93,10 +93,10 @@ const BellwiseDashboard: React.FC = () => {
   const handleSavePeriod = async (periodData: Omit<Period, 'id'>) => {
     try {
       if (editingPeriod) {
-        await set(ref(db, `schedule/periods/${editingPeriod.id}`), periodData);
+        await set(ref(db, `periods/${editingPeriod.id}`), periodData);
         toast({ title: "Success", description: "Period updated successfully." });
       } else {
-        const newPeriodRef = push(child(ref(db), 'schedule/periods'));
+        const newPeriodRef = push(child(ref(db), 'periods'));
         await set(newPeriodRef, periodData);
         toast({ title: "Success", description: "Period added successfully." });
       }
@@ -111,7 +111,7 @@ const BellwiseDashboard: React.FC = () => {
   const handleDeletePeriod = async (periodId: string) => {
     if (window.confirm("Are you sure you want to delete this period?")) {
       try {
-        await remove(ref(db, `schedule/periods/${periodId}`));
+        await remove(ref(db, `periods/${periodId}`));
         toast({ title: "Success", description: "Period deleted." });
       } catch (error) {
         console.error("Error deleting period:", error);
