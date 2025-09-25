@@ -1,0 +1,88 @@
+import React from 'react';
+import { Period } from './BellwiseDashboard';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Pencil, Trash2, School, Coffee, Home, Clock } from 'lucide-react';
+import { Badge } from './ui/badge';
+import { Skeleton } from './ui/skeleton';
+
+type PeriodListProps = {
+  periods: Period[];
+  onEdit: (period: Period) => void;
+  onDelete: (id: string) => void;
+  loading: boolean;
+};
+
+const PeriodIcon = ({ type }: { type: Period['type'] }) => {
+  switch (type) {
+    case 'lesson':
+      return <School className="w-5 h-5 text-chart-1" />;
+    case 'recess':
+      return <Coffee className="w-5 h-5 text-chart-4" />;
+    case 'home':
+      return <Home className="w-5 h-5 text-chart-2" />;
+    default:
+      return null;
+  }
+};
+
+const PeriodList: React.FC<PeriodListProps> = ({ periods, onEdit, onDelete, loading }) => {
+  if (loading) {
+    return (
+      <div className="space-y-2">
+        {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+      </div>
+    );
+  }
+
+  if (periods.length === 0) {
+    return (
+      <div className="text-center text-muted-foreground py-10">
+        <Clock className="mx-auto h-12 w-12" />
+        <p className="mt-4">No periods scheduled yet.</p>
+        <p>Click "Add Period" to get started.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border rounded-lg">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Time</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {periods.map((period) => (
+            <TableRow key={period.id}>
+              <TableCell className="font-medium">{period.name}</TableCell>
+              <TableCell>{period.time}</TableCell>
+              <TableCell>
+                <Badge variant="outline" className="flex items-center gap-2 w-fit">
+                    <PeriodIcon type={period.type} />
+                    <span className="capitalize">{period.type}</span>
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right space-x-2">
+                <Button variant="ghost" size="icon" onClick={() => onEdit(period)}>
+                  <Pencil className="w-4 h-4" />
+                  <span className="sr-only">Edit</span>
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => onDelete(period.id)} className="text-destructive hover:text-destructive">
+                  <Trash2 className="w-4 h-4" />
+                  <span className="sr-only">Delete</span>
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+};
+
+export default PeriodList;
